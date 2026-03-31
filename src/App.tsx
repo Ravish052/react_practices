@@ -1,90 +1,103 @@
-import { useState, useEffect } from "react";
+import React, { useState } from "react";
 
-function AutoSearch() {
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<any[]>([]);
-  const [error, setError] = useState<any>(null);
+// 👉 Import your practice components here
+// import ToastDemo from "./components/ToastDemo";
+// import ModalDemo from "./components/ModalDemo";
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([]);
-      return;
+type ComponentKey = "home" | "toast" | "modal";
+
+const App: React.FC = () => {
+  const [active, setActive] = useState<ComponentKey>("home");
+
+  const renderComponent = () => {
+    switch (active) {
+      case "toast":
+        return <div>Toast Demo Component</div>; // replace later
+      case "modal":
+        return <div>Modal Demo Component</div>;
+      default:
+        return <Home />;
     }
-
-    const controller = new AbortController();
-    const timeOutId = setTimeout(async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const res = await fetch(`https://api.example.com/search?q=${query}`, {
-          signal: controller.signal,
-        });
-
-        if (!res.ok) {
-          throw new Error("FaILED TO FETCH");
-        }
-
-        const data = await res.json();
-        setResults(data);
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          setError(error.message);
-        }
-      } finally {
-        setLoading(false);
-      }
-    }, 400);
-
-    return () => {
-      clearTimeout(timeOutId);
-      controller.abort();
-    };
-  }, [query]);
+  };
 
   return (
-    <div style={{ width: "300px", position: "relative" }}>
-      <input
-        type="text"
-        value={query}
-        placeholder="Search..."
-        onChange={(e) => setQuery(e.target.value)}
-        style={{ width: "100%", padding: "8px" }}
-      />
-
-      {loading && <div>loading ...</div>}
-      {error && <div style={{ color: " red" }}> {error} </div>}
-
-      {results.length > 0 && (
-        <ul
-          style={{
-            // listStyle : "outside"
-            padding: 0,
-            margin: 0,
-            border: "1px solid #ccc",
-            position: "absolute",
-            width: "100%",
-            background: "#fff",
-            zIndex: 10,
-          }}
-        >
-          {results.map((item) => (
-            <li
-              key={item.id}
-              style={{ padding: "8px", cursor: "pointer" }}
-              onClick={() => {
-                setQuery(item.name);
-                setResults([]);
-              }}
-            >
-              {item.name}
-            </li>
-          ))}
-        </ul>
-      )}
+    <div style={styles.app}>
+      <Sidebar active={active} setActive={setActive} />
+      <div style={styles.content}>{renderComponent()}</div>
     </div>
   );
-}
+};
 
-export default AutoSearch;
+export default App;
+
+// 🏠 Home Screen
+const Home = () => (
+  <div>
+    <h1>React Practice Playground 🚀</h1>
+    <p>Select a component from the sidebar to start.</p>
+  </div>
+);
+
+// 📚 Sidebar Navigation
+const Sidebar = ({
+  active,
+  setActive,
+}: {
+  active: ComponentKey;
+  setActive: (key: ComponentKey) => void;
+}) => {
+  const items: { key: ComponentKey; label: string }[] = [
+    { key: "home", label: "Home" },
+    { key: "toast", label: "Toast System" },
+    { key: "modal", label: "Modal System" },
+  ];
+
+  return (
+    <div style={styles.sidebar}>
+      <h3 style={{ marginBottom: 20 }}>Components</h3>
+
+      {items.map((item) => (
+        <div
+          key={item.key}
+          onClick={() => setActive(item.key)}
+          style={{
+            ...styles.navItem,
+            ...(active === item.key ? styles.activeNavItem : {}),
+          }}
+        >
+          {item.label}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// 🎨 Styles
+const styles: { [key: string]: React.CSSProperties } = {
+  app: {
+    display: "flex",
+    height: "100vh",
+    fontFamily: "sans-serif",
+  },
+  sidebar: {
+    width: "220px",
+    background: "#1e1e2f",
+    color: "#fff",
+    padding: "20px",
+  },
+  navItem: {
+    padding: "10px",
+    marginBottom: "8px",
+    borderRadius: "6px",
+    cursor: "pointer",
+    background: "#2c2c3e",
+  },
+  activeNavItem: {
+    background: "#4caf50",
+  },
+  content: {
+    flex: 1,
+    padding: "20px",
+    overflow: "auto",
+  },
+};
